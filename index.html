@@ -13,7 +13,7 @@
 <title>Grid Battler PvP</title>
 <style>
 :root{color-scheme:dark;--gold:#efb227;--teal:#1d9e75;--coral:#d85a30;--fuse:#c8a0ff;--bg:#07080b;--panel:#11141a;--line:#232a36;--txt:#e8edf2}
-*{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;overscroll-behavior:none}
 #app{position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 .hud{padding:8px 12px 4px}
@@ -138,6 +138,7 @@ input.txt{width:250px;text-align:center;font-size:16px;padding:10px;border-radiu
       <button class="btn" id="startGear">ajustes e baralho</button>
       <button class="btn" id="copyRes">copiar resultados (0)</button>
       <button class="btn" id="fsBtn">tela cheia</button>
+      <div class="small" id="iosHint" style="display:none;line-height:1.45">No iPhone, o melhor jeito de jogar é instalar: <b style="color:var(--gold)">Compartilhar → Adicionar à Tela de Início</b>. Assim abre em tela cheia e sem o gesto de voltar do Safari.</div>
     </div>
     <div class="how">
       <b>Mover:</b> deslize na arena.<br>
@@ -1018,6 +1019,9 @@ function goFull(){ if(!coarse||document.fullscreenElement) return; const el=docu
 $("fsBtn").onclick=()=>{ if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); } else { const el=document.documentElement; (el.requestFullscreen?el.requestFullscreen({navigationUI:"hide"}):Promise.reject()).catch(()=>toast("este navegador não permite tela cheia")); } };
 document.addEventListener("fullscreenchange",()=>{ $("fsBtn").textContent=document.fullscreenElement?"sair da tela cheia":"tela cheia"; setTimeout(resize,150); });
 if(!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen) $("fsBtn").style.display="none";
+const isIOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;
+if(isIOS){ $("fsBtn").style.display="none"; if(!standalone) $("iosHint").style.display="block"; }
 $("pvpBtn").onclick=()=>{ audio(); openLobby(); };
 $("createBtn").onclick=()=>{ audio(); goFull(); hostCreate(); };
 $("lobbyBack").onclick=()=>{ netClose(); show("ovStart"); };
