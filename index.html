@@ -589,7 +589,11 @@ function drawTelegraph(s){
     const cols=c.def.wide?[0,1,2]:[c.col], w=cell*(c.def.wide?.9:.3);
     for(const col of cols) for(let r=c.row+s.dir;inb(0,r);r+=s.dir){ const {x,y}=tr(col,r); ctx.fillStyle=hexA(base,.08+.3*k); ctx.fillRect(x+(cell-w)/2,y,w,cell); }
   }
-  const p=tc(s.col,s.row), locked=c.t<c.wind*P.rootFrac;
+  // o ataque sai de onde o preparo começou: se o personagem já se moveu, marca a origem com um "fantasma" ligado a ele
+  const p=tc(c.col,c.row), locked=c.t<c.wind*P.rootFrac;
+  if(c.col!==s.col||c.row!==s.row){ const q=tc(s.col,s.row); ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle=hexA(base,.8); ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(q.x,q.y); ctx.lineTo(p.x,p.y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=.35; ctx.fillStyle=base;
+    ctx.beginPath(); ctx.arc(p.x,p.y,cell*.26,0,7); ctx.fill(); ctx.restore(); }
   ctx.strokeStyle=locked?"#ffffff":base; ctx.lineWidth=locked?4.5:2.5;
   ctx.beginPath(); ctx.arc(p.x,p.y,cell*.4,-Math.PI/2,-Math.PI/2+k*Math.PI*2); ctx.stroke();
 }
@@ -606,7 +610,7 @@ function drawEffect(e){
       ctx.strokeStyle="#bff5e0"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(x+4,y+cell*.5); for(let i=0;i<=8;i++) ctx.lineTo(x+4+i*(cell-8)/8,y+cell*.5+Math.sin(S.t*14+i)*4); ctx.stroke(); } }
 }
 function drawToken(s){
-  const md=mdOf(s), k=1-Math.min(1,Math.max(0,s.moveCd/Math.min(md,.09))), e=1-(1-k)*(1-k);
+  const md=mdOf(s), k=Math.min(1,Math.max(0,(md-s.moveCd)/Math.min(md,.09))), e=1-(1-k)*(1-k);
   const p=tc(s.px+(s.col-s.px)*e, s.py+(s.row-s.py)*e), R=cell*.3, d=sdir(s);
   ctx.fillStyle="rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(p.x,p.y+R*.9,R*.9,R*.3,0,0,7); ctx.fill();
   if(s.flash>0){ const q=tr(s.col,s.row); ctx.fillStyle=`rgba(255,255,255,${s.flash*2})`; ctx.fillRect(q.x+2,q.y+2,cell-4,cell-4); }
