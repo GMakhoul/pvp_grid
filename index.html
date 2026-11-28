@@ -746,14 +746,16 @@ function peerOpts(){ const ps=qs.get("ps"); if(!ps) return {debug:0,config:ICE};
 function netCheck(){
   const el=$("netDiag"); el.textContent="testando a rede deste aparelho…";
   let pc; try{ pc=new RTCPeerConnection(ICE); }catch(e){ el.textContent="este navegador não suporta WebRTC"; return; }
-  const got={host:0,srflx:0,relay:0}; let pub="";
+  const got={host:0,srflx:0,relay:0}; let pub="", mdns=false, lan=false;
   pc.createDataChannel("t");
   pc.onicecandidate=e=>{ if(!e.candidate) return; const c=e.candidate.candidate, t=/ typ (\w+)/.exec(c); if(!t) return; got[t[1]]=(got[t[1]]||0)+1;
+    if(t[1]==="host"){ const a=c.split(" ")[4]||""; if(a.endsWith(".local")) mdns=true; else if(/^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(a)) lan=true; }
     if(t[1]==="srflx"){ const a=c.split(" ")[4]; if(a&&/^\d+\.\d+\.\d+\.\d+$/.test(a)) pub=a.split(".").slice(0,3).join(".")+".x"; } };
   pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>{});
   setTimeout(()=>{ try{pc.close()}catch(e){}
     const ok=b=>b?"✓":"✗";
-    el.textContent=`rede deste aparelho: local ${ok(got.host)} · público (STUN) ${ok(got.srflx)}${pub?" "+pub:""} · retransmissão (TURN) ${ok(got.relay)}`; },6000);
+    const loc=got.host?(lan?"✓ IP real":mdns?"✓ (oculto/mDNS)":"✓"):"✗";
+    el.textContent=`rede deste aparelho: local ${loc} · público (STUN) ${ok(got.srflx)}${pub?" "+pub:""} · retransmissão (TURN) ${ok(got.relay)}`; },6000);
 }
 function iceState(c){ try{ return (c&&c.peerConnection&&c.peerConnection.iceConnectionState)||"—"; }catch(e){ return "—"; } }
 const ICE_PT={new:"iniciando",checking:"testando caminhos",connected:"conectado",completed:"conectado",failed:"FALHOU",disconnected:"caiu",closed:"fechado","—":"aguardando o servidor"};
@@ -790,7 +792,7 @@ function renderRooms(){ if(!LOBBY) return; const el=$("roomList"); const now=Dat
   el.innerHTML="";
   for(const [n] of silent){ const row=document.createElement("div"); row.className="roomrow";
     const nm=document.createElement("span"); nm.className="rn"; nm.textContent="sala "+n+" (sem resposta)";
-    const rr=document.createElement("span"); rr.className="rr"; rr.textContent="a sala existe, mas a conexão direta não abriu. Tente outra rede (ex.: os dois no mesmo Wi-Fi).";
+    const rr=document.createElement("span"); rr.className="rr"; rr.textContent="a sala existe, mas a conexão direta entre os aparelhos não abriu.";
     const b=document.createElement("button"); b.className="btn sm"; b.textContent="tentar"; b.onclick=()=>joinRoom(+n); row.append(nm,b,rr); el.appendChild(row); } for(const [n,r] of list){ const row=document.createElement("div"); row.className="roomrow";
     const nm=document.createElement("span"); nm.className="rn"; nm.textContent=(r.name||"sala")+(r.busy?" · jogando":"");
     const rr=document.createElement("span"); rr.className="rr"; rr.textContent=r.v!==VERSION?"versão diferente — recarregue a página":String(r.rules||"");
