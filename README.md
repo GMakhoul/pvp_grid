@@ -22,3 +22,10 @@ Toda partida (vs bot ou PvP) fica salva no navegador. No menu, **copiar resultad
 ## Teste local da rede
 
 Com um servidor PeerJS próprio, abra `index.html?ps=HOST:PORTA/caminho` (por exemplo `?ps=127.0.0.1:9000/peerjs`).
+
+## Celular: gesto de voltar e tela cheia
+
+O gesto de voltar do Android é do sistema e nenhuma página consegue desligá-lo. O jogo se protege assim:
+- durante a partida, o gesto de voltar é absorvido (aparece um aviso; para sair, use **‹ menu**);
+- ao começar uma partida no celular, o jogo entra em tela cheia (no Android, o primeiro "voltar" só sai da tela cheia);
+- melhor opção: **instalar como app** (menu do Chrome → "Adicionar à tela inicial" / "Instalar app"). Ele abre em tela cheia, sem barra do navegador.
