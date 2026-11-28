@@ -109,7 +109,7 @@ input.txt{width:250px;text-align:center;font-size:16px;padding:10px;border-radiu
 <body>
 <div id="app">
   <div class="hud">
-    <div class="row"><span class="name" id="eName">bot</span><span id="timer">1:39</span><span style="display:flex;gap:8px;align-items:center"><span id="ping"></span><button class="btn sm" id="gear" aria-label="ajustes">⚙</button></span></div>
+    <div class="row"><span style="display:flex;gap:8px;align-items:center;min-width:0"><button class="btn sm" id="quitBtn" aria-label="voltar ao menu">‹ menu</button><span class="name" id="eName">bot</span></span><span id="timer">1:39</span><span style="display:flex;gap:8px;align-items:center"><span id="ping"></span><button class="btn sm" id="gear" aria-label="ajustes">⚙</button></span></div>
     <div class="meter" id="eHp"><div></div></div>
     <div class="row"><span id="eFuse">⚛ fusão pronta</span><span id="eHpTxt" style="opacity:.6"></span></div>
   </div>
@@ -183,7 +183,7 @@ const $=id=>document.getElementById(id);
 /* ===================== PARÂMETROS ===================== */
 const DEF={regen:2.0,startEnergy:4,maxEnergy:10,windMult:1.0,projSpeed:10,moveDelay:.15,botMoveDelay:.15,rootFrac:.4,interrupt:1,pullStun:.4,
   otTime:25,otEnergy:2,otFuseDiscount:1,shrink:1,crackEvery:9,
-  fuseDiscount:1,fusePower:1.0,busterMode:0,busterDmg:6,busterCd:.35,chargeTime:1.0,chargeDmg:45,chargeInterrupt:1,autoRate:.7,
+  fuseDiscount:1,fusePower:1.0,busterMode:0,swipeDist:.6,swipeBuffer:0,busterDmg:6,busterCd:.35,chargeTime:1.0,chargeDmg:45,chargeInterrupt:1,autoRate:.7,
   botOn:1,botReact:.35,botDodge:.75,botAggro:.6,hp:600,roundTime:99};
 const SPEC=[
   ["economia",[
@@ -200,8 +200,11 @@ const SPEC=[
   ["fusão",[
     ["fuseDiscount","desconto no custo",0,3,1,"Custo da fusão = soma das duas − desconto."],
     ["fusePower","força das fusões (×)",.6,2,.05,""]]],
+  ["controles (deste aparelho)",[
+    ["busterMode","controle do tiro básico","choice",["A · gesto na arena","B · botão dedicado","C · automático"],0,"No PvP cada jogador usa o próprio controle."],
+    ["swipeDist","distância do deslizar para 1 passo (× tile)",.3,1.2,.05,"Mais alto = precisa arrastar mais para andar; evita passos sem querer."],
+    ["swipeBuffer","guardar passo do deslizar durante o intervalo",0,1,1,"Desligado (padrão): um deslize feito durante o intervalo é ignorado, em vez de executado depois. O teclado sempre guarda 1 passo."]]],
   ["ataque básico",[
-    ["busterMode","controle","choice",["A · gesto na arena","B · botão dedicado","C · automático"],0,"No PvP cada jogador usa o próprio modo de controle."],
     ["busterDmg","dano do tiro fraco",0,20,1,""],
     ["busterCd","intervalo do tiro fraco (s)",.15,1,.05,""],
     ["autoRate","intervalo do tiro automático (s)",.3,2,.05,"Só no modo C."],
@@ -379,7 +382,7 @@ function move(s,dc,dr,remote){
   const c=s.col+dc,r=s.row+dr; if(!owns(s,c,r)) return false;
   s.px=s.col; s.py=s.row; leaveTile(s.col,s.row); s.col=c; s.row=r; s.moveCd=mdOf(s); return true;
 }
-function req(s,dc,dr){ if(!move(s,dc,dr)&&s.moveCd>0) s.pend={dc,dr,t:.25}; }
+function req(s,dc,dr,buf){ if(move(s,dc,dr)) return true; if(buf&&s.moveCd>0&&s.stun<=0){ s.pend={dc,dr,t:.25}; return true; } return false; }
 const hasFused=s=>s.hand.some(x=>x&&x.type&&CH[x.type].fused);
 function fuse(s,i,j){
   const a=s.hand[i],b=s.hand[j];
@@ -661,8 +664,8 @@ function hud(){
 /* ===================== AÇÕES DO JOGADOR LOCAL (roteadas) ===================== */
 const isGuest=()=>!!(NET&&NET.role==="guest");
 const worldDir=(sdc,sdr)=>FLIP?[-sdc,-sdr]:[sdc,sdr];
-function doMove(sdc,sdr){ if(!S||S.over) return; const [dc,dr]=worldDir(sdc,sdr); if(isGuest()) guestMove(dc,dr); else req(ME,dc,dr); }
-function doMoveWorld(dc,dr){ if(isGuest()) guestMove(dc,dr); else req(ME,dc,dr); }
+function doMove(sdc,sdr,buf){ if(!S||S.over) return false; const [dc,dr]=worldDir(sdc,sdr); return isGuest()?guestMove(dc,dr,buf):req(ME,dc,dr,buf); }
+function doMoveWorld(dc,dr){ return isGuest()?guestMove(dc,dr,false):req(ME,dc,dr,false); }
 function doFire(i){ if(!S||S.over) return; if(isGuest()){ const h=ME.hand[i]; if(h&&h.type&&ME.energy<costOf(h.type)){ denyEnergy(); return; } sendCtl({t:"in",k:"fire",i}); sfx(440,.05,"square",.03,620); } else fire(ME,i); }
 function doFuse(i,j){ if(isGuest()) sendCtl({t:"in",k:"fuse",i,j}); else fuse(ME,i,j); }
 function doChargeStart(){ if(isGuest()) sendCtl({t:"in",k:"chs"}); else startCharge(ME); }
@@ -690,8 +693,13 @@ function tapMove(e){ const r=cv.getBoundingClientRect(); const vc=Math.floor((e.
   if(inb(c,rr)&&(dc||dr)){ if(Math.abs(dc)>=Math.abs(dr)) doMoveWorld(Math.sign(dc),0); else doMoveWorld(0,Math.sign(dr)); } }
 arena.addEventListener("pointerdown",e=>{ if(!S) return; sw={x:e.clientX,y:e.clientY,moved:false,charging:false}; try{arena.setPointerCapture(e.pointerId)}catch(err){}
   if(ctrlMode()!==1){ const mine=sw; sw.hold=setTimeout(()=>{ if(sw===mine&&!mine.moved){ doChargeStart(); mine.charging=true; } },150); } });
-arena.addEventListener("pointermove",e=>{ if(!sw||!S) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y; if(Math.hypot(dx,dy)<Math.max(26,cell*.45)) return;
-  if(Math.abs(dx)>Math.abs(dy)) doMove(dx>0?1:-1,0); else doMove(0,dy>0?1:-1); sw.x=e.clientX; sw.y=e.clientY; sw.moved=true; });
+// deslizar: 1 passo a cada "swipeDist" de tile, só se a direção for clara (eixo dominante);
+// se o passo é recusado (intervalo), a âncora não anda: o passo sai quando o dedo continuar, nunca "depois" sozinho
+arena.addEventListener("pointermove",e=>{ if(!sw||!S) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y, ax=Math.abs(dx), ay=Math.abs(dy), mj=Math.max(ax,ay);
+  if(mj<Math.max(28,cell*pref("swipeDist"))) return;
+  sw.moved=true; if(mj<Math.min(ax,ay)*1.5) return;
+  const ok=ax>ay?doMove(dx>0?1:-1,0,!!pref("swipeBuffer")):doMove(0,dy>0?1:-1,!!pref("swipeBuffer"));
+  if(ok){ sw.x=e.clientX; sw.y=e.clientY; } });
 arena.addEventListener("pointerup",e=>{ if(!sw||!S){ sw=null; return; } clearTimeout(sw.hold);
   if(ctrlMode()===0){ if(sw.charging) doChargeRelease(!sw.moved); else if(!sw.moved) doBuster(); }
   else if(ctrlMode()===1){ if(!sw.moved) tapMove(e); }
@@ -702,9 +710,12 @@ const bBtn=$("busterBtn");
 bBtn.addEventListener("pointerdown",e=>{ if(!S) return; try{bBtn.setPointerCapture(e.pointerId)}catch(err){} bBtn.classList.add("on"); doChargeStart(); });
 bBtn.addEventListener("pointerup",()=>{ bBtn.classList.remove("on"); if(S) doChargeRelease(true); });
 bBtn.addEventListener("pointercancel",()=>{ bBtn.classList.remove("on"); });
-let localMode=P.busterMode;
-const ctrlMode=()=>isGuest()?localMode:P.busterMode;
-function applyMode(){ const m=isGuest()?localMode:P.busterMode; bBtn.style.display=m===1?"flex":"none";
+const LOCAL_KEYS=["busterMode","swipeDist","swipeBuffer"];
+let localPref={}; function readLocalPrefs(){ localPref={}; let st=null; try{ st=JSON.parse(localStorage.getItem(PKEY)); }catch(e){} for(const k of LOCAL_KEYS) localPref[k]=st&&typeof st[k]==="number"?st[k]:DEF[k]; }
+readLocalPrefs();
+const pref=k=>isGuest()?localPref[k]:P[k];
+const ctrlMode=()=>pref("busterMode");
+function applyMode(){ const m=ctrlMode(); bBtn.style.display=m===1?"flex":"none";
   $("howBuster").innerHTML=["<b>Ataque básico:</b> toque na arena para atirar; segure para carregar (dá para deslizar carregando).",
     "<b>Ataque básico:</b> botão ◉ ao lado das cartas; segure para carregar. Toque num tile vizinho para mover.",
     "<b>Ataque básico:</b> atira sozinho; segure na arena para carregar."][m]; }
@@ -713,7 +724,7 @@ const KDIR={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[
 function keyFuse(a,b){ const h1=ME.hand[a], h2=ME.hand[b];
   if(!h1||!h2||h1.locked||h2.locked||!recipe(h1.type,h2.type)){ toast("não fundem"); return; } doFuse(Math.max(a,b),Math.min(a,b)); }
 addEventListener("keydown",e=>{ if(!S||$("panel").classList.contains("on")||document.activeElement===$("myName")) return; const k=e.key.toLowerCase();
-  if(KDIR[k]){ e.preventDefault(); if(e.repeat) return; held=KDIR[k]; heldKey=k; doMove(held[0],held[1]); }
+  if(KDIR[k]){ e.preventDefault(); if(e.repeat) return; held=KDIR[k]; heldKey=k; doMove(held[0],held[1],true); }
   else if(k>="1"&&k<="4"){ if(e.repeat) return; const i=+k-1;
     if(chord&&chord.i!==i){ clearTimeout(chord.tm); const a=chord.i; chord=null; keyFuse(a,i); }
     else if(!chord){ chord={i,tm:setTimeout(()=>{ chord=null; doFire(i); },CHORD_MS)}; } }
@@ -733,21 +744,34 @@ let LOBBY=null;
 function openLobby(){
   if(typeof Peer==="undefined"){ show("ovLobby"); netStatus("não consegui carregar a biblioteca de rede (PeerJS). Confira a internet e recarregue."); return; }
   netClose(); show("ovLobby"); netStatus(""); $("myName").value=myName();
-  const peer=new Peer(peerOpts()); LOBBY={peer,rooms:{},timer:null};
-  peer.on("open",()=>{ probeRooms(); LOBBY.timer=setInterval(probeRooms,5000); });
-  peer.on("error",e=>{ if(e.type==="peer-unavailable") return; netStatus("rede: "+e.type); });
+  const peer=new Peer(peerOpts()); LOBBY={peer,rooms:{},timer:null,probe:{},unavail:{},silent:{}};
+  $("lobbyLive").textContent="conectando ao servidor…";
+  peer.on("open",()=>{ $("lobbyLive").textContent="● procurando"; probeRooms(); LOBBY.timer=setInterval(probeRooms,8000); });
+  peer.on("disconnected",()=>{ if(LOBBY&&LOBBY.peer===peer&&!peer.destroyed){ $("lobbyLive").textContent="reconectando…"; try{peer.reconnect()}catch(e){} } });
+  peer.on("error",e=>{ if(e.type==="peer-unavailable"){ const m=/sala-(\d+)/.exec(e.message||""); if(m&&LOBBY){ LOBBY.unavail[m[1]]=Date.now(); } return; } netStatus("rede: "+e.type); });
   renderRooms();
 }
-function probeRooms(){ if(!LOBBY||LOBBY.peer.disconnected) return;
-  for(let n=1;n<=MAXROOMS;n++){ const c=LOBBY.peer.connect(PREFIX+n,{label:"probe",serialization:"json"});
-    c.on("data",d=>{ if(d&&d.t==="info"&&LOBBY){ LOBBY.rooms[n]={...d,seen:Date.now()}; renderRooms(); } try{c.close()}catch(e){} });
-    setTimeout(()=>{ try{c.close()}catch(e){} },3000); }
-  $("lobbyLive").textContent="● ao vivo"; setTimeout(renderRooms,3200);
+function probeRooms(){ if(!LOBBY||!LOBBY.peer.open) return;
+  for(let n=1;n<=MAXROOMS;n++) setTimeout(()=>probeOne(n),(n-1)*120);
+  setTimeout(renderRooms,7300);
+}
+function probeOne(n){ if(!LOBBY||!LOBBY.peer.open) return; const L=LOBBY, st={t:Date.now(),ok:false};
+  let c; try{ c=L.peer.connect(PREFIX+n,{label:"probe",serialization:"json"}); }catch(e){ return; }
+  c.on("data",d=>{ if(d&&d.t==="info"){ st.ok=true; L.rooms[n]={...d,seen:Date.now()}; delete L.silent[n]; renderRooms(); } try{c.close()}catch(e){} });
+  setTimeout(()=>{ try{c.close()}catch(e){} if(LOBBY!==L) return;
+    // existe (o servidor não disse "indisponível") mas a conexão direta não abriu
+    if(!st.ok&&!((L.unavail[n]||0)>=st.t)) L.silent[n]=Date.now(); renderRooms(); },7000);
 }
 function renderRooms(){ if(!LOBBY) return; const el=$("roomList"); const now=Date.now();
-  const list=Object.entries(LOBBY.rooms).filter(([n,r])=>now-r.seen<8000);
-  if(!list.length){ el.innerHTML='<div class="roomempty">nenhuma sala aberta — crie uma!</div>'; return; }
-  el.innerHTML=""; for(const [n,r] of list){ const row=document.createElement("div"); row.className="roomrow";
+  const list=Object.entries(LOBBY.rooms).filter(([n,r])=>now-r.seen<17000);
+  const silent=Object.entries(LOBBY.silent).filter(([n,t])=>now-t<17000&&!list.some(([m])=>m===n));
+  if(LOBBY.peer.open) $("lobbyLive").textContent="● servidor ok · "+(list.length?list.length+" sala(s)":"procurando");
+  if(!list.length&&!silent.length){ el.innerHTML='<div class="roomempty">nenhuma sala aberta — crie uma!</div>'; return; }
+  el.innerHTML="";
+  for(const [n] of silent){ const row=document.createElement("div"); row.className="roomrow";
+    const nm=document.createElement("span"); nm.className="rn"; nm.textContent="sala "+n+" (sem resposta)";
+    const rr=document.createElement("span"); rr.className="rr"; rr.textContent="a sala existe, mas a conexão direta não abriu. Tente outra rede (ex.: os dois no mesmo Wi-Fi).";
+    const b=document.createElement("button"); b.className="btn sm"; b.textContent="tentar"; b.onclick=()=>joinRoom(+n); row.append(nm,b,rr); el.appendChild(row); } for(const [n,r] of list){ const row=document.createElement("div"); row.className="roomrow";
     const nm=document.createElement("span"); nm.className="rn"; nm.textContent=(r.name||"sala")+(r.busy?" · jogando":"");
     const rr=document.createElement("span"); rr.className="rr"; rr.textContent=r.v!==VERSION?"versão diferente — recarregue a página":String(r.rules||"");
     const b=document.createElement("button"); b.className="btn primary sm"; b.textContent="entrar"; b.disabled=!!r.busy||r.v!==VERSION;
@@ -765,7 +789,10 @@ function tryRoomId(n){
   if(!NET||NET.role!=="host") return;
   if(n>MAXROOMS){ netStatus("todas as salas estão ocupadas."); return; }
   const peer=new Peer(PREFIX+n,peerOpts()); NET.peer=peer;
-  peer.on("open",()=>{ NET.room=n; netStatus(`sala criada (${myName()}). aguardando alguém entrar… as regras são as suas (⚙).`); $("roomList").innerHTML='<div class="roomempty">você está hospedando</div>'; });
+  peer.on("open",()=>{ NET.room=n; netStatus("aguardando alguém entrar… as regras são as suas (⚙). Deixe esta tela aberta: no celular, trocar de app ou apagar a tela derruba a sala.");
+    $("lobbyLive").textContent="● servidor ok";
+    $("roomList").innerHTML=`<div class="roomrow"><span class="rn">sua sala: ${esc(myName())}</span><span class="btn sm" style="grid-row:1/3;grid-column:2;opacity:.6">host</span><span class="rr">sala ${n} · ${esc(rulesSummary())}</span></div>`; });
+  peer.on("disconnected",()=>{ if(NET&&NET.peer===peer&&!peer.destroyed){ netStatus("perdi o servidor de encontro, reconectando…"); try{peer.reconnect()}catch(e){} } });
   peer.on("error",e=>{ if(e.type==="unavailable-id"){ try{peer.destroy()}catch(x){} tryRoomId(n+1); } else if(e.type!=="peer-unavailable") netStatus("rede: "+e.type); });
   peer.on("connection",c=>{
     c.on("open",()=>{
@@ -821,7 +848,7 @@ function joinRoom(n){
   const ctl=peer.connect(id,{label:"ctl",reliable:true,serialization:"json"});
   const snap=peer.connect(id,{label:"snap",reliable:false,serialization:"json"});
   NET.ctl=ctl; NET.snap=snap;
-  ctl.on("open",()=>{ ctl.send({t:"hello",v:VERSION,name:myName(),deck,auto:localMode}); netStatus("conectado. começando…"); });
+  ctl.on("open",()=>{ ctl.send({t:"hello",v:VERSION,name:myName(),deck,auto:localPref.busterMode}); netStatus("conectado. começando…"); });
   ctl.on("data",onGuestData); snap.on("data",onGuestData);
   ctl.on("close",()=>netLost("o host saiu."));
   NET.pingTimer=setInterval(()=>sendCtl({t:"ping",ts:performance.now()}),1000);
@@ -829,12 +856,11 @@ function joinRoom(n){
 function onGuestData(m){
   if(!m||!NET) return;
   if(m.t==="s"){ if(!NET.inGame||m.q<=NET.lastSnap) return; NET.lastSnap=m.q; if(S) applySnap(m); }
-  else if(m.t==="start"){ localMode=myLocalMode(); Object.assign(P,m.P); buildGuestState(m.names); NET.inGame=true; NET.pings=[]; hideOverlays(); }
+  else if(m.t==="start"){ readLocalPrefs(); Object.assign(P,m.P); buildGuestState(m.names); NET.inGame=true; NET.pings=[]; hideOverlays(); }
   else if(m.t==="pong"){ NET.ping=Math.round(performance.now()-m.ts); if(NET.inGame&&S&&!S.over) NET.pings.push(NET.ping); sendCtl({t:"myping",ms:NET.ping}); }
   else if(m.t==="over"){ if(S) S.over=true; const rec=m.rec; rec.ping=NET.pings.length?Math.round(NET.pings.reduce((a,b)=>a+b,0)/NET.pings.length):rec.ping; saveResult(rec); showEnd(rec); }
   else if(m.t==="full"){ netStatus(m.why?("não deu para entrar: "+m.why):"sala cheia."); }
 }
-function myLocalMode(){ try{ const s=JSON.parse(localStorage.getItem(PKEY)); if(s&&typeof s.busterMode==="number") return s.busterMode; }catch(e){} return DEF.busterMode; }
 function guestSide(id){ const s={id,dir:id==="A"?-1:1,col:1,row:id==="A"?4:1,px:1,py:id==="A"?4:1,moveCd:0,hp:P.hp,maxhp:P.hp,energy:0,cast:null,charge:null,
   guard:0,reflect:false,stun:0,flash:0,hand:[null,null,null,null],next:null,color:"#888",ico:"♟",isBot:false,deck:[]}; return s; }
 function buildGuestState(names){
@@ -872,18 +898,18 @@ function guestTick(dt){
   for(const s of [S.A,S.B]){ s.moveCd=Math.max(0,s.moveCd-dt); if(s.cast) s.cast.t+=dt; if(s.charge) s.charge.t+=dt; s.flash=Math.max(0,s.flash-dt); }
   for(const e of S.effects){ if(e.kind==="proj") e.y+=e.atk.dir*P.projSpeed*e.speed*dt; else if(e.kind==="flash") e.t+=dt; }
   const me=ME;
-  if(me.pend){ me.pend.t-=dt; if(me.pend.t<=0) me.pend=null; else if(me.moveCd<=0){ const q=me.pend; me.pend=null; guestMove(q.dc,q.dr); } }
-  if(held&&me.moveCd<=0&&!me.pend){ const [a,b]=worldDir(held[0],held[1]); guestMove(a,b); }
+  if(me.pend){ me.pend.t-=dt; if(me.pend.t<=0) me.pend=null; else if(me.moveCd<=0){ const q=me.pend; me.pend=null; guestMove(q.dc,q.dr,false); } }
+  if(held&&me.moveCd<=0&&!me.pend){ const [a,b]=worldDir(held[0],held[1]); guestMove(a,b,false); }
 }
 // previsão: o visitante anda na hora; o host confirma (ack) e corrige se discordar
-function guestMove(dc,dr){
-  const me=ME; if(!S||S.over) return;
-  if(me.moveCd>0){ me.pend={dc,dr,t:.25}; return; }
-  if(me.stun>0) return;
-  if(me.cast&&me.cast.t<me.cast.wind*P.rootFrac) return;
-  const c=me.col+dc, r=me.row+dr; if(!owns(me,c,r)) return;
+function guestMove(dc,dr,buf){
+  const me=ME; if(!S||S.over) return false;
+  if(me.stun>0) return false;
+  if(me.moveCd>0){ if(buf){ me.pend={dc,dr,t:.25}; return true; } return false; }
+  if(me.cast&&me.cast.t<me.cast.wind*P.rootFrac) return false;
+  const c=me.col+dc, r=me.row+dr; if(!owns(me,c,r)) return false;
   me.px=me.col; me.py=me.row; me.col=c; me.row=r; me.moveCd=P.moveDelay;
-  NET.seq++; sendCtl({t:"in",k:"mv",dc,dr,q:NET.seq});
+  NET.seq++; sendCtl({t:"in",k:"mv",dc,dr,q:NET.seq}); return true;
 }
 
 function netLost(msg){ if(!NET) return; const wasGame=NET.inGame; netClose(); if(S) S.over=true; hideOverlays(); show("ovStart"); toast(msg||"conexão perdida."); }
@@ -928,14 +954,14 @@ function buildPanel(){
 }
 $("pbody").addEventListener("input",e=>{ const k=e.target.dataset.k; if(!k||panelRO()) return;
   P[k]=e.target.type==="checkbox"?(e.target.checked?1:0):+e.target.value; const v=$("v_"+k); if(v) v.textContent=fmt(P[k],+e.target.step||1); saveP();
-  if(k==="busterMode"){ localMode=P.busterMode; applyMode(); } if(k==="fuseDiscount") buildPanel(); });
+  if(LOCAL_KEYS.includes(k)){ localPref[k]=P[k]; applyMode(); } if(k==="fuseDiscount") buildPanel(); });
 $("pbody").addEventListener("click",e=>{ const b=e.target.closest("[data-dk]"); if(!b||panelRO()) return; const t=b.dataset.dk, d=+b.dataset.dd;
   if(d>0&&draftDeck.length<8&&draftDeck.filter(x=>x===t).length<2) draftDeck.push(t);
   if(d<0){ const i=draftDeck.indexOf(t); if(i>=0) draftDeck.splice(i,1); } buildPanel(); });
 function openPanel(){ draftDeck=[...deck]; buildPanel(); $("panel").classList.add("on"); if(S&&!NET) S.paused=true; }
 function closePanel(){ applyMode(); $("panel").classList.remove("on"); if(S&&!NET) S.paused=false; handSig=""; }
 $("gear").onclick=openPanel; $("endGear").onclick=openPanel; $("startGear").onclick=openPanel; $("closeBtn").onclick=closePanel;
-$("resetBtn").onclick=()=>{ Object.assign(P,DEF); saveP(); localMode=P.busterMode; draftDeck=[...DEFAULT_DECK]; buildPanel(); };
+$("resetBtn").onclick=()=>{ Object.assign(P,DEF); saveP(); readLocalPrefs(); draftDeck=[...DEFAULT_DECK]; buildPanel(); };
 $("applyBtn").onclick=()=>{ if(draftDeck.length!==8) return; deck=[...draftDeck]; try{localStorage.setItem(DKEY,JSON.stringify(deck))}catch(e){}
   const restart=$("applyBtn").textContent.startsWith("aplicar"); $("panel").classList.remove("on");
   if(restart){ hideOverlays(); newMatch("bot"); } else { if(S&&!NET) S.paused=false; applyMode(); } };
@@ -948,9 +974,13 @@ $("againBtn").onclick=()=>{
   if(!NET){ hideOverlays(); newMatch("bot"); return; }
   $("againBtn").disabled=true; $("againBtn").textContent="aguardando o outro…";
   if(NET.role==="host"){ NET.ready.h=true; sendCtl({t:"host-ready"}); tryRematch(); }
-  else sendCtl({t:"ready",deck,auto:localMode});
+  else sendCtl({t:"ready",deck,auto:localPref.busterMode});
 };
 $("menuBtn").onclick=()=>{ netClose(); show("ovStart"); };
+let quitArm=0;
+$("quitBtn").onclick=()=>{ if(!S) return;
+  if(NET&&NET.inGame&&!S.over){ if(Date.now()-quitArm>2500){ quitArm=Date.now(); toast("toque de novo para sair da partida"); return; } }
+  netClose(); if(S) S.paused=true; hideOverlays(); show("ovStart"); };
 $("copyRes").onclick=async()=>{ const txt=JSON.stringify(loadResults()); let ok=false;
   try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){}
   if(!ok){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); }
