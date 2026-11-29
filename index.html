@@ -189,7 +189,7 @@ const $=id=>document.getElementById(id);
 /* ===================== PARÂMETROS ===================== */
 const DEF={regen:2.0,startEnergy:4,maxEnergy:10,windMult:1.0,projSpeed:10,moveDelay:.15,botMoveDelay:.15,rootFrac:.4,interrupt:1,pullStun:.4,
   otTime:25,otEnergy:2,otFuseDiscount:1,shrink:1,crackEvery:9,
-  fuseDiscount:1,fusePower:1.0,busterMode:0,swipeDist:.6,swipeBuffer:0,busterDmg:6,busterCd:.35,chargeTime:1.0,chargeDmg:45,chargeInterrupt:1,autoRate:.7,
+  fuseDiscount:1,fusePower:1.0,hitstop:1,busterMode:0,swipeDist:.6,swipeBuffer:0,busterDmg:6,busterCd:.35,chargeTime:1.0,chargeDmg:45,chargeInterrupt:1,autoRate:.7,
   botOn:1,botReact:.35,botDodge:.75,botAggro:.6,hp:600,roundTime:99};
 const SPEC=[
   ["economia",[
@@ -205,7 +205,8 @@ const SPEC=[
     ["pullStun","atordoamento do puxão da lança (s)",0,.8,.05,""]]],
   ["fusão",[
     ["fuseDiscount","desconto no custo",0,3,1,"Custo da fusão = soma das duas − desconto."],
-    ["fusePower","força das fusões (×)",.6,2,.05,""]]],
+    ["fusePower","força das fusões (×)",.6,2,.05,""],
+    ["hitstop","peso dos golpes (hitstop ×)",0,2,.1,"Congela o jogo por um instante nos golpes fortes, como em jogo de luta. 0 desliga."]]],
   ["controles (deste aparelho)",[
     ["busterMode","controle do tiro básico","choice",["A · gesto na arena","B · botão dedicado","C · automático"],0,"No PvP cada jogador usa o próprio controle."],
     ["swipeDist","distância do deslizar para 1 passo (× tile)",.3,1.2,.05,"Mais alto = precisa arrastar mais para andar; evita passos sem querer."],
@@ -261,15 +262,18 @@ const CH={
   vulcan:{nm:"metralha",ico:"⋮",cost:3,col:"#6aa0c8",kind:"burst",n:4,every:.12,dmg:22,wind:.3,ds:"4 tiros seguidos na coluna."},
   wave:{nm:"onda",ico:"≈",cost:3,col:"#1d9e75",kind:"wave",dmg:70,step:.15,wind:.3,ds:"Corre pelo chão da coluna, tile a tile."},
   sword:{nm:"espada",ico:"⚔",cost:3,col:"#e24b4a",kind:"strike",dmg:100,wind:.3,area:s=>[[s.col,fwd(s,1)]],ds:"1 tile logo à frente."},
-  grenade:{nm:"granada",ico:"✸",cost:3,col:"#e8902f",kind:"strike",dmg:110,wind:.75,area:s=>[[s.col,fwd(s,3)]],ds:"Cai exatamente 3 tiles à frente."},
+  grenade:{nm:"granada",ico:"✸",cost:3,col:"#e8902f",kind:"strike",lob:true,dmg:110,wind:.75,area:s=>[[s.col,fwd(s,3)]],ds:"Cai exatamente 3 tiles à frente."},
   spear:{nm:"lança",ico:"➶",cost:3,col:"#e0689a",kind:"strike",dmg:70,wind:.4,pull:true,area:s=>foeRear(s).map(r=>[s.col,r]),ds:"Arpão nas fileiras de trás da sua coluna; se acertar, puxa para a frente e atordoa."},
   yoyo:{nm:"ioiô",ico:"⊙",cost:3,col:"#3fc2c9",kind:"yoyo",dmg:45,wind:.3,reach:3,apex:1,step:.09,ds:"Vai 3 tiles e volta, acertando na ida e na volta."},
   guard:{nm:"guarda",ico:"⛨",cost:2,col:"#85b7eb",kind:"guard",dur:.9,wind:0,ds:"Bloqueia o próximo golpe por 0,9s."},
   mega:{nm:"mega canhão",ico:"⊚",col:"#7cc0ff",kind:"proj",big:true,dmg:160,wind:.5,parts:["cannon","cannon"],ds:"Tiro gigante na coluna."},
   gatling:{nm:"gatling",ico:"⁞",col:"#86b8e0",kind:"burst",n:10,every:.09,dmg:22,wind:.45,parts:["vulcan","vulcan"],ds:"Barragem de 10 tiros."},
   tsunami:{nm:"tsunami",ico:"≋",col:"#3fc99a",kind:"wave",wide:true,dmg:90,step:.17,wind:.5,parts:["wave","wave"],ds:"Onda nas 3 colunas."},
-  blade:{nm:"lâmina ampla",ico:"⚒",col:"#ff6f6e",kind:"strike",dmg:130,wind:.45,area:s=>rect(s,1,2),parts:["sword","sword"],ds:"Corta 3×2 à frente."},
-  cross:{nm:"cruz de fogo",ico:"✚",col:"#f2a93f",kind:"strike",dmg:100,wind:.8,area:s=>{const c=s.col,r=fwd(s,3);return [[c,r,170],[c-1,r],[c+1,r],[c,r-1],[c,r+1]];},parts:["grenade","grenade"],ds:"Cruz 3 à frente; centro 170."},
+  blade:{nm:"lâmina dupla",ico:"⚒",col:"#ff6f6e",kind:"strike",dmg:85,wind:.4,parts:["sword","sword"],
+    area:s=>[[s.col-1,fwd(s,1)],[s.col,fwd(s,1)],[s.col+1,fwd(s,1)],[s.col,fwd(s,2)],[s.col,fwd(s,3)]],
+    hits:[{at:0,area:s=>[[s.col-1,fwd(s,1)],[s.col,fwd(s,1)],[s.col+1,fwd(s,1)]]},{at:.16,area:s=>[[s.col,fwd(s,1)],[s.col,fwd(s,2)],[s.col,fwd(s,3)]]}],
+    ds:"Dois cortes seguidos: 3×1 logo à frente, depois 1×3 pela coluna. O tile bem à frente leva os dois (170)."},
+  cross:{nm:"cruz de fogo",ico:"✚",col:"#f2a93f",kind:"strike",lob:true,dmg:100,wind:.8,area:s=>{const c=s.col,r=fwd(s,3);return [[c,r,170],[c-1,r],[c+1,r],[c,r-1],[c,r+1]];},parts:["grenade","grenade"],ds:"Cruz 3 à frente; centro 170."},
   trident:{nm:"tridente",ico:"♆",col:"#e878a6",kind:"strike",dmg:80,wind:.5,pull:true,area:s=>{const t=[];for(const r of foeRear(s))for(let c=0;c<COLS;c++)t.push([c,r]);return t;},parts:["spear","spear"],ds:"Fileiras de trás, 3 colunas; puxa."},
   yoyospin:{nm:"ioiô giratório",ico:"◍",col:"#7ce5ea",kind:"yoyo",dmg:40,wind:.4,reach:3,apex:4,step:.09,parts:["yoyo","yoyo"],ds:"Gira 4 vezes no fim do alcance."},
   reflect:{nm:"refletor",ico:"◇",col:"#a9c8ff",kind:"guard",dur:1.4,reflect:true,parts:["guard","cannon"],ds:"Guarda de 1,4s que devolve um tiro de 120."},
@@ -322,18 +326,26 @@ function fire(s,i){
   else {
     const raw=def.kind==="strike"?def.area(s):def.kind==="yoyo"?yoyoPath(s,s.col,s.row,def.reach,1):null;
     const tiles=raw?raw.filter(([c,r])=>inb(c,r)&&!half(s.id,r)&&!brokenT(c,r)).map(([c,r,d])=>({c,r,d:Math.round(dmgOf(def,d??def.dmg))})):null;
-    s.cast={type:h.type,def,t:0,wind:Math.max(.05,def.wind*P.windMult),col:s.col,row:s.row,tiles};
+    const okT=([c,r])=>inb(c,r)&&!half(s.id,r)&&!brokenT(c,r);
+    const hits=def.hits?def.hits.map(hh=>({at:hh.at,tiles:hh.area(s).filter(okT).map(([c,r])=>({c,r,d:Math.round(dmgOf(def,def.dmg))}))})):null;
+    if(hits&&tiles) for(const t of tiles) t.n=hits.filter(hh=>hh.tiles.some(q=>q.c===t.c&&q.r===t.r)).length;
+    s.cast={type:h.type,def,t:0,wind:Math.max(.05,def.wind*P.windMult),col:s.col,row:s.row,tiles,hits};
     if(s===ME) sfx(def.fused?520:440,.07,"square",.035,def.fused?900:620);
   }
   if(def.fused){ floatAt(s,def.nm,def.col,true); addShake(5,.2); }
   if(s===ME) renderHand();
 }
+function strikeNow(s,tiles,d){
+  S.effects.push({kind:"flash",tiles,t:0,dur:.28,color:d.col});
+  if(d.lob) for(const tl of tiles) ringAt({col:tl.c,row:tl.r},d.col,.15,.75);
+  for(const tl of tiles) if(s.foe.col===tl.c&&s.foe.row===tl.r){ if(damage(s.foe,tl.d,s,false)&&d.pull&&!S.over) pull(s.foe,s); break; }
+  addShake(d.fused?7:d.lob?4:2.5,.12);
+}
 function release(s){
   const c=s.cast; s.cast=null; const d=c.def;
   if(d.kind==="strike"){
-    S.effects.push({kind:"flash",tiles:c.tiles,t:0,dur:.28,color:d.col});
-    for(const tl of c.tiles) if(s.foe.col===tl.c&&s.foe.row===tl.r){ if(damage(s.foe,tl.d,s,false)&&d.pull&&!S.over) pull(s.foe,s); break; }
-    addShake(d.fused?7:2.5,.12);
+    if(c.hits) for(const hh of c.hits) S.effects.push({kind:"hit",atk:s,tiles:hh.tiles,t:0,at:hh.at,def:d});
+    else strikeNow(s,c.tiles,d);
   } else if(d.kind==="proj") spawnProj(s,c.col,c.row,dmgOf(d,d.dmg),!!d.big,d.col);
   else if(d.kind==="burst") S.effects.push({kind:"spawner",atk:s,col:c.col,n:d.n,every:d.every,t:0,next:0,fn:()=>spawnProj(s,c.col,c.row,dmgOf(d,d.dmg),false,d.col)});
   else if(d.kind==="yoyo") S.effects.push({kind:"yoyo",atk:s,path:yoyoPath(s,c.col,c.row,d.reach,d.apex),i:-1,t:d.step,step:d.step,dmg:dmgOf(d,d.dmg),color:d.col,oc:c.col,or:c.row});
@@ -359,7 +371,7 @@ function damage(t,d,atk,isProj,bk){
     if(t.reflect&&isProj){ spawnProj(t,t.col,t.row,120,true,"#a9c8ff"); floatAt(t,"contra-ataque","#efb227",true); }
     t.reflect=false; return false;
   }
-  t.hp=Math.max(0,t.hp-d); t.flash=.25;
+  t.hp=Math.max(0,t.hp-d); t.flash=.25; { const hs=hitstopFor(d,bk); if(hs>0) S.hitstop=Math.max(S.hitstop||0,hs); }
   S.st[atk.id].dealt+=d; S.st[t.id].taken+=d; if(bk) S.st[atk.id].buster+=d;
   S.ot.all+=d; if(isOT()) S.ot.dmg+=d;
   floatAt(t,"-"+d,bk==="weak"?"#ffe9a8":"#eaf4ff",d>=130);
@@ -382,7 +394,7 @@ function pull(t,by){ const f=foeFront(by); if(t.row===f){ t.stun=Math.max(t.stun
   floatAt(t,"puxado!","#f08ac0",true); ringAt(t,"#f08ac0",.15,.6); sfx(260,.18,"sawtooth",.05,520); }
 const mdOf=s=>s.isBot?P.botMoveDelay:P.moveDelay;
 function move(s,dc,dr,remote){
-  if(!S||S.over||S.paused||s.stun>0) return false;
+  if(!S||S.over||S.paused||s.stun>0||S.hitstop>0) return false;
   if(s.moveCd>(remote?Math.min(.05,mdOf(s)*.4):0)) return false;
   if(s.cast&&s.cast.t<s.cast.wind*P.rootFrac) return false;
   const c=s.col+dc,r=s.row+dr; if(!owns(s,c,r)) return false;
@@ -490,7 +502,10 @@ function bot(s,dt){
 }
 
 /* ===================== LOOP (solo/host) ===================== */
+// hitstop: congela a simulação por um instante nos golpes fortes (efeitos visuais continuam)
+const hitstopFor=(d,bk)=>bk==="weak"?0:(bk==="charged"?.07:d>=150?.13:d>=100?.09:d>=60?.05:0)*P.hitstop;
 function update(dt){
+  if(S.hitstop>0){ S.hitstop-=dt; return; }
   S.t+=dt; S.time-=dt;
   if(isOT()){
     if(!S.otOn){ S.otOn=true; S.banner=2.2; renderHand(); sfx(330,.4,"square",.05,660); addShake(5,.3); }
@@ -521,6 +536,7 @@ function update(dt){
       if(e.t>=e.step){ e.t-=e.step; e.r+=e.atk.dir; if(!inb(0,e.r)){ e.dead=true; continue; }
         const f=e.atk.foe; if(e.cols.includes(f.col)&&f.row===e.r){ damage(f,e.dmg,e.atk,false); e.dead=true; } }
     } else if(e.kind==="spawner"){ e.t+=dt; while(e.n>0&&e.t>=e.next){ e.fn(); e.n--; e.next+=e.every; } if(e.n<=0) e.dead=true;
+    } else if(e.kind==="hit"){ e.t+=dt; if(e.t>=e.at){ strikeNow(e.atk,e.tiles,e.def); e.dead=true; }
     } else if(e.kind==="flash"){ e.t+=dt; if(e.t>=e.dur) e.dead=true; }
   }
   S.effects=S.effects.filter(e=>!e.dead);
@@ -589,6 +605,11 @@ function drawTelegraph(s){
     const cols=c.def.wide?[0,1,2]:[c.col], w=cell*(c.def.wide?.9:.3);
     for(const col of cols) for(let r=c.row+s.dir;inb(0,r);r+=s.dir){ const {x,y}=tr(col,r); ctx.fillStyle=hexA(base,.08+.3*k); ctx.fillRect(x+(cell-w)/2,y,w,cell); }
   }
+  if(c.tiles) for(const t of c.tiles) if(t.n>1){ const q=tc(t.c,t.r); ctx.font="800 13px system-ui"; ctx.textAlign="center"; ctx.lineWidth=3; ctx.strokeStyle="rgba(0,0,0,.7)"; ctx.strokeText("×2",q.x,q.y+5); ctx.fillStyle="#fff"; ctx.fillText("×2",q.x,q.y+5); }
+  if(c.def.lob){ const a=tc(c.col,c.row), b=tc(c.col,c.row+3*s.dir), x=a.x+(b.x-a.x)*k, y=a.y+(b.y-a.y)*k-Math.sin(Math.PI*k)*cell*1.5, r=cell*(.1+.05*Math.sin(Math.PI*k));
+    ctx.fillStyle="rgba(0,0,0,.38)"; ctx.beginPath(); ctx.ellipse(b.x,b.y+cell*.2,cell*(.06+.16*k),cell*(.03+.06*k),0,0,7); ctx.fill();
+    ctx.fillStyle=c.def.col; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.strokeStyle="rgba(255,255,255,.75)"; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle="#ffd27a"; ctx.globalAlpha=.5+.4*Math.sin(S.t*30); ctx.beginPath(); ctx.arc(x,y-r-2,2.2,0,7); ctx.fill(); ctx.globalAlpha=1; }
   // o ataque sai de onde o preparo começou: se o personagem já se moveu, marca a origem com um "fantasma" ligado a ele
   const p=tc(c.col,c.row), locked=c.t<c.wind*P.rootFrac;
   if(c.col!==s.col||c.row!==s.row){ const q=tc(s.col,s.row); ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle=hexA(base,.8); ctx.lineWidth=1.5;
@@ -611,7 +632,8 @@ function drawEffect(e){
 }
 function drawToken(s){
   const md=mdOf(s), k=Math.min(1,Math.max(0,(md-s.moveCd)/Math.min(md,.09))), e=1-(1-k)*(1-k);
-  const p=tc(s.px+(s.col-s.px)*e, s.py+(s.row-s.py)*e), R=cell*.3, d=sdir(s);
+  const p=tc(s.px+(s.col-s.px)*e, s.py+(s.row-s.py)*e); if(S.hitstop>0&&s.flash>0){ p.x+=(Math.random()-.5)*cell*.09; p.y+=(Math.random()-.5)*cell*.05; }
+  const R=cell*.3, d=sdir(s);
   ctx.fillStyle="rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(p.x,p.y+R*.9,R*.9,R*.3,0,0,7); ctx.fill();
   if(s.flash>0){ const q=tr(s.col,s.row); ctx.fillStyle=`rgba(255,255,255,${s.flash*2})`; ctx.fillRect(q.x+2,q.y+2,cell-4,cell-4); }
   const g=ctx.createRadialGradient(p.x-R*.3,p.y-R*.3,R*.1,p.x,p.y,R); const col=s===ME?"#378add":"#d2502c"; g.addColorStop(0,"#ffffff55"); g.addColorStop(.35,col); g.addColorStop(1,col);
@@ -869,7 +891,7 @@ function effSnap(e){ const a=e.atk?e.atk.id:null;
 let snapSeq=0;
 function sendSnap(){ const ch=NET.snap&&NET.snap.open?NET.snap:NET.ctl; if(!ch||!ch.open) return;
   try{ ch.send({t:"s",q:++snapSeq,time:+S.time.toFixed(3),st:+S.t.toFixed(3),tiles:S.tiles,shrink:S.shrink,cracking:S.cracking,banner:S.banner,
-    shake:S.shake,A:sideSnap(S.A),B:sideSnap(S.B),fx:S.effects.map(effSnap).filter(Boolean),fl:S.floaters,rg:S.rings}); }catch(e){} }
+    shake:S.shake,hs:+(S.hitstop||0).toFixed(3),A:sideSnap(S.A),B:sideSnap(S.B),fx:S.effects.map(effSnap).filter(Boolean),fl:S.floaters,rg:S.rings}); }catch(e){} }
 
 // ---- GUEST ----
 function joinRoom(n){
@@ -918,7 +940,7 @@ function copySide(dst,src,keepPos){
   if(src.hp<hp0-0.5&&!S.first) noise(.06,.05);
 }
 function applySnap(m){
-  S.time=m.time; S.t=m.st; S.tiles=m.tiles; S.shrink=m.shrink; S.cracking=m.cracking; S.banner=m.banner; S.shake=m.shake;
+  S.time=m.time; S.t=m.st; S.tiles=m.tiles; S.shrink=m.shrink; S.cracking=m.cracking; S.banner=m.banner; S.shake=m.shake; S.hitstop=m.hs||0;
   copySide(S.A,m.A,false);
   const me=S.B, a=m.B, acked=(a.ack|0)>=NET.seq;
   copySide(me,a,!S.first);
@@ -933,6 +955,7 @@ function applySnap(m){
   S.floaters=m.fl; S.rings=m.rg;
 }
 function guestTick(dt){
+  if(S.hitstop>0){ S.hitstop-=dt; return; }
   S.t+=dt; if(!S.over) S.time=Math.max(0,S.time-dt);
   for(const s of [S.A,S.B]){ s.moveCd=Math.max(0,s.moveCd-dt); if(s.cast) s.cast.t+=dt; if(s.charge) s.charge.t+=dt; s.flash=Math.max(0,s.flash-dt); }
   for(const e of S.effects){ if(e.kind==="proj") e.y+=e.atk.dir*P.projSpeed*e.speed*dt; else if(e.kind==="flash") e.t+=dt; }
@@ -943,7 +966,7 @@ function guestTick(dt){
 // previsão: o visitante anda na hora; o host confirma (ack) e corrige se discordar
 function guestMove(dc,dr,buf){
   const me=ME; if(!S||S.over) return false;
-  if(me.stun>0) return false;
+  if(me.stun>0||S.hitstop>0) return false;
   if(me.moveCd>0){ if(buf){ me.pend={dc,dr,t:.25}; return true; } return false; }
   if(me.cast&&me.cast.t<me.cast.wind*P.rootFrac) return false;
   const c=me.col+dc, r=me.row+dr; if(!owns(me,c,r)) return false;
