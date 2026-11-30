@@ -93,20 +93,38 @@ input.txt{width:250px;text-align:center;font-size:16px;padding:10px;border-radiu
 .ptop{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .ptop h2{flex:1;font-size:18px;margin:0}
 .pbody{flex:1;overflow:auto;touch-action:pan-y;padding:4px 14px 20px}
-.ro-note{font-size:12.5px;color:var(--fuse);margin:10px 0 0;display:none}
-#panel.ro .ro-note{display:block}
-.sec{font-size:12px;opacity:.55;margin:16px 0 6px}
-.param{display:grid;grid-template-columns:1fr 54px;align-items:center;gap:2px 10px;padding:6px 0;border-bottom:1px solid #151922}
-.param label{font-size:14px}.param .v{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--gold)}
-.param .d{grid-column:1/-1;font-size:11.5px;opacity:.5;line-height:1.35}
+.tabs{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex:1 0 auto;min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid #2a3140;background:#11141a;color:var(--txt);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.tab.on{background:#221d12;border-color:var(--gold);color:var(--gold);font-weight:600}
+.note{font-size:12.5px;line-height:1.45;background:#121624;border:1px solid #262d3d;border-radius:10px;padding:9px 11px;margin:12px 0 0;opacity:.9}
+.note.ro{color:var(--fuse);border-color:#3b3156}
+.sec{font-size:13px;font-weight:700;margin:18px 0 4px;display:flex;align-items:center;justify-content:space-between}
+.sec .btn{min-height:28px;font-size:11px;font-weight:400;padding:2px 9px;opacity:.75}
+.param{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:8px 0;border-bottom:1px solid #151922}
+.param label{font-size:14px}
+.param .v{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--gold);white-space:nowrap}
+.param .d{grid-column:1/-1;font-size:11.5px;opacity:.55;line-height:1.35}
+.param .def{grid-column:1/-1;font-size:11px;color:#9aa6b8;display:flex;gap:6px;align-items:center}
+.param .def button{border:0;background:none;color:var(--gold);font:inherit;font-size:11px;padding:0;cursor:pointer;text-decoration:underline}
+.param.changed label::after{content:" •";color:var(--gold)}
 .param input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--gold);touch-action:none;height:28px}
-.param input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);justify-self:end}
+.param input[type=checkbox]{width:24px;height:24px;accent-color:var(--gold);justify-self:end}
 .param select{grid-column:1/-1;width:100%;min-height:40px;border-radius:10px;border:1px solid #2e3647;background:#161a22;color:var(--txt);font:inherit;font-size:15px;padding:6px 10px}
-.chiprow{display:grid;grid-template-columns:26px 1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #151922}
-.chiprow .ci{font-size:20px;text-align:center}.chiprow .cn{font-size:14px;font-weight:600}
-.chiprow .cd{grid-column:2/-1;font-size:11.5px;opacity:.6;line-height:1.35}
-.step{display:flex;align-items:center;gap:8px}.step b{width:16px;text-align:center}
-.recipe{font-size:12.5px;padding:5px 0;opacity:.85;border-bottom:1px solid #151922;line-height:1.45}.recipe b{color:var(--gold);font-weight:600}
+.deckbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:10px}
+.slot{aspect-ratio:.78;border-radius:9px;border:1.5px dashed #333b49;background:#11141a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px;position:relative;cursor:pointer;padding:0}
+.slot.full{border-style:solid}.slot small{position:absolute;top:2px;left:4px;font-size:9px;font-weight:800;color:var(--gold)}
+.deckinfo{display:flex;justify-content:space-between;font-size:12px;opacity:.7;margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.ccard{border:1.5px solid #2a3140;border-radius:12px;background:#12151c;padding:9px 10px;display:flex;flex-direction:column;gap:5px}
+.ccard.in{background:#161c28}
+.ccard .top{display:flex;align-items:center;gap:7px}.ccard .ico{font-size:22px}.ccard .nm{font-size:14px;font-weight:600;flex:1}
+.cost{width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1a1408;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ccard .ds{font-size:11.5px;opacity:.65;line-height:1.35;flex:1}
+.ccard .fz{font-size:11px;color:var(--fuse);line-height:1.35}
+.step{display:flex;align-items:center;justify-content:flex-end;gap:8px}.step b{min-width:28px;text-align:center;font-size:13px}
+.step .btn{min-height:32px;min-width:36px;padding:0}
+.recipe{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12.5px;padding:7px 0;border-bottom:1px solid #151922;line-height:1.4;opacity:.55}
+.recipe.ok{opacity:1}.recipe b{color:var(--gold);font-weight:600}.recipe .st{font-size:11px;color:#5fd38a;white-space:nowrap}.recipe .rd{grid-column:1/-1;font-size:11.5px;opacity:.7}
 .pfoot{display:flex;gap:10px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .pfoot .cnt{flex:1;font-size:13px;opacity:.75}
 #otBanner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:15;background:rgba(12,10,20,.9);border:1.5px solid #c8a0ff;border-radius:14px;padding:12px 20px;text-align:center}
@@ -175,7 +193,8 @@ input.txt{width:250px;text-align:center;font-size:16px;padding:10px;border-radiu
   </div>
 
   <div id="panel">
-    <div class="ptop"><h2 id="panelTitle">ajustes</h2><button class="btn sm" id="resetBtn">padrões</button><button class="btn sm" id="closeBtn">fechar</button></div>
+    <div class="ptop"><h2 id="panelTitle">ajustes</h2><button class="btn sm" id="closeBtn">fechar ✕</button></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
     <div class="pbody" id="pbody"></div>
     <div class="pfoot"><span class="cnt" id="deckCnt"></span><button class="btn primary" id="applyBtn">aplicar</button></div>
   </div>
@@ -198,58 +217,66 @@ const DEF={regen:2.0,startEnergy:4,maxEnergy:10,windMult:1.0,projSpeed:10,moveDe
   otTime:25,otEnergy:2,otFuseDiscount:1,shrink:1,crackEvery:9,
   fuseDiscount:1,fusePower:1.0,hitstop:1,busterMode:0,swipeDist:.6,swipeBuffer:0,vol:.8,fxAmt:1,haptics:1,busterDmg:6,busterCd:.35,chargeTime:1.0,chargeDmg:45,chargeInterrupt:1,autoRate:.7,
   botOn:1,botReact:.35,botDodge:.75,botAggro:.6,hp:600,roundTime:99};
-const SPEC=[
-  ["economia",[
-    ["regen","segundos por energia",.5,4,.1,"Clash Royale ≈ 2,8s. Mais alto = menos ações, cada uma pesa mais."],
-    ["startEnergy","energia inicial",0,10,1,""],
-    ["maxEnergy","energia máxima",5,12,1,""]]],
-  ["ritmo",[
-    ["windMult","tempo de aviso (×)",.3,2,.05,"Multiplica o preparo de todos os ataques."],
-    ["projSpeed","velocidade do tiro (tiles/s)",4,20,1,""],
-    ["moveDelay","velocidade: delay entre passos (s)",.05,.4,.01,"Vale para os dois jogadores no PvP."],
-    ["rootFrac","trava durante o preparo (fração do aviso)",0,1,.05,"O ataque sai sempre de onde você começou a preparar."],
-    ["interrupt","dano cancela o preparo",0,1,1,""],
-    ["pullStun","atordoamento do puxão da lança (s)",0,.8,.05,""]]],
-  ["fusão",[
-    ["fuseDiscount","desconto no custo",0,3,1,"Custo da fusão = soma das duas − desconto."],
-    ["fusePower","força das fusões (×)",.6,2,.05,""],
-    ["hitstop","peso dos golpes (hitstop ×)",0,2,.1,"Congela o jogo por um instante nos golpes fortes, como em jogo de luta. 0 desliga."]]],
-  ["controles (deste aparelho)",[
-    ["busterMode","controle do tiro básico","choice",["A · gesto na arena","B · botão dedicado","C · automático"],0,"No PvP cada jogador usa o próprio controle."],
-    ["swipeDist","distância do deslizar para 1 passo (× tile)",.3,1.2,.05,"Mais alto = precisa arrastar mais para andar; evita passos sem querer."],
-    ["swipeBuffer","guardar passo do deslizar durante o intervalo",0,1,1,"Desligado (padrão): um deslize feito durante o intervalo é ignorado, em vez de executado depois. O teclado sempre guarda 1 passo."],
-    ["vol","volume",0,1,.05,""],
-    ["fxAmt","intensidade dos efeitos (tremor, clarão, partículas)",0,1.5,.05,"0 desliga tremor e clarão — útil se incomodar."],
-    ["haptics","vibrar ao levar golpes (Android)",0,1,1,""]]],
-  ["ataque básico",[
-    ["busterDmg","dano do tiro fraco",0,20,1,""],
-    ["busterCd","intervalo do tiro fraco (s)",.15,1,.05,""],
-    ["autoRate","intervalo do tiro automático (s)",.3,2,.05,"Só no modo C."],
-    ["chargeTime","tempo para carregar (s)",.4,2.5,.1,""],
-    ["chargeDmg","dano do tiro carregado",15,100,5,""],
-    ["chargeInterrupt","carregado cancela preparo",0,1,1,""]]],
-  ["overtime",[
-    ["otTime","duração do overtime (s finais)",0,60,5,"0 desliga."],
-    ["otEnergy","energia no overtime (×)",1,3,.25,""],
-    ["otFuseDiscount","desconto extra nas fusões",0,3,1,""],
-    ["shrink","arena encolhe (painéis quebram)",0,1,1,"Quem está em cima não cai: o tile racha e quebra quando a pessoa sai."],
-    ["crackEvery","intervalo entre quebras (s)",4,15,1,""]]],
-  ["bot (só no treino)",[
-    ["botOn","bot ativo",0,1,1,""],
-    ["botMoveDelay","velocidade do bot (s por passo)",.05,.4,.01,""],
-    ["botReact","tempo de reação (s)",.1,.8,.05,""],
-    ["botDodge","chance de desviar",0,1,.05,""],
-    ["botAggro","agressividade",0,1,.05,""]]],
-  ["partida",[
-    ["hp","vida",300,1200,50,""],
-    ["roundTime","duração (s)",30,180,5,""]]],
-];
+// Cada ajuste é mostrado na unidade mais intuitiva (ex.: energia POR segundo), mas guardado como sempre foi.
+// to/from convertem entre a unidade mostrada e o valor interno; fmt formata para leitura.
+const inv=v=>1/v, nf=(x,d)=>(+x).toFixed(d).replace(".",","), pct=v=>Math.round(v*100)+"%";
+const mmss=v=>Math.floor(v/60)+":"+String(Math.round(v%60)).padStart(2,"0");
+const SPEC={
+ rules:[
+  ["Energia",[
+    {k:"regen",lbl:"energia por segundo",min:.25,max:2,step:.05,to:inv,from:inv,fmt:v=>nf(v,2)+"/s",ds:v=>`1 de energia a cada ${nf(1/v,1)}s · Clash Royale ≈ 0,36/s`},
+    {k:"startEnergy",lbl:"energia no início",min:0,max:10,step:1},
+    {k:"maxEnergy",lbl:"energia máxima",min:5,max:12,step:1,ds:"Teto baixo força gastar; alto deixa guardar para fusões."}]],
+  ["Ritmo do combate",[
+    {k:"windMult",lbl:"tempo de aviso dos ataques",min:.3,max:2,step:.05,fmt:pct,ds:"100% = normal. Mais alto = mais tempo para ler e desviar."},
+    {k:"rootFrac",lbl:"parado durante o preparo",min:0,max:1,step:.05,fmt:pct,ds:"Quanto do preparo você fica preso no lugar. O ataque sempre sai de onde o preparo começou."},
+    {k:"interrupt",lbl:"levar dano cancela o preparo",kind:"toggle"},
+    {k:"moveDelay",lbl:"velocidade de movimento",min:2.5,max:20,step:.5,to:inv,from:inv,fmt:v=>nf(v,1)+" passos/s",ds:"Vale para os dois jogadores."},
+    {k:"projSpeed",lbl:"velocidade dos tiros",min:4,max:20,step:1,fmt:v=>v+" casas/s"},
+    {k:"hitstop",lbl:"peso dos golpes (congelar no impacto)",min:0,max:2,step:.1,fmt:pct,ds:"0% desliga."},
+    {k:"pullStun",lbl:"atordoamento do arpão (lança)",min:0,max:.8,step:.05,fmt:v=>nf(v,2)+"s",ds:"Tempo sem se mover depois de ser puxado. Abre o combo lança → espada/ioiô."}]],
+  ["Fusões",[
+    {k:"fuseDiscount",lbl:"desconto no custo",min:0,max:3,step:1,fmt:v=>"−"+v,ds:"Custo da fusão = soma das duas cartas − desconto."},
+    {k:"fusePower",lbl:"força das fusões",min:.6,max:2,step:.05,fmt:pct}]],
+  ["Ataque básico",[
+    {k:"busterDmg",lbl:"dano do tiro fraco",min:0,max:20,step:1},
+    {k:"busterCd",lbl:"cadência do tiro fraco",min:1,max:6.5,step:.5,to:inv,from:inv,fmt:v=>nf(v,1)+" tiros/s"},
+    {k:"chargeTime",lbl:"tempo para carregar",min:.4,max:2.5,step:.1,fmt:v=>nf(v,1)+"s"},
+    {k:"chargeDmg",lbl:"dano do tiro carregado",min:15,max:100,step:5},
+    {k:"chargeInterrupt",lbl:"tiro carregado cancela o preparo",kind:"toggle"},
+    {k:"autoRate",lbl:"cadência do tiro automático",min:.5,max:3.5,step:.25,to:inv,from:inv,fmt:v=>nf(v,2)+" tiros/s",ds:"Só para quem usa o controle automático."}]],
+  ["Overtime (reta final)",[
+    {k:"otTime",lbl:"overtime nos últimos",min:0,max:60,step:5,fmt:v=>v?v+"s":"desligado"},
+    {k:"otEnergy",lbl:"energia no overtime",min:1,max:3,step:.25,fmt:v=>nf(v,2).replace(/,?0+$/,"")+"×"},
+    {k:"otFuseDiscount",lbl:"desconto extra nas fusões",min:0,max:3,step:1,fmt:v=>"−"+v},
+    {k:"shrink",lbl:"arena encolhe (chão quebra)",kind:"toggle",ds:"Quem está em cima não cai: o tile racha e quebra quando a pessoa sai."},
+    {k:"crackEvery",lbl:"uma fileira quebra a cada",min:4,max:15,step:1,fmt:v=>v+"s"}]],
+  ["Partida",[
+    {k:"hp",lbl:"vida",min:300,max:1200,step:50},
+    {k:"roundTime",lbl:"duração",min:30,max:180,step:5,fmt:mmss,ds:"No fim do tempo vence quem tem mais vida (%)."}]]],
+ device:[
+  ["Controles",[
+    {k:"busterMode",lbl:"tiro básico",kind:"choice",opts:["Gesto: tocar atira, segurar carrega","Botão ◉ ao lado das cartas","Automático (segurar carrega)"]},
+    {k:"swipeDist",lbl:"quanto arrastar para dar 1 passo",min:.3,max:1.2,step:.05,fmt:v=>pct(v)+" de uma casa",ds:"Aumente se estiver andando sem querer."},
+    {k:"swipeBuffer",lbl:"guardar passo feito durante o intervalo",kind:"toggle",ds:"Desligado: um deslize no meio do intervalo é ignorado, em vez de executado depois."}]],
+  ["Som e efeitos",[
+    {k:"vol",lbl:"volume",min:0,max:1,step:.05,fmt:pct},
+    {k:"fxAmt",lbl:"tremor, clarão e partículas",min:0,max:1.5,step:.05,fmt:pct,ds:"0% desliga tremor e clarão."},
+    {k:"haptics",lbl:"vibrar ao levar golpes (Android)",kind:"toggle"}]]],
+ bot:[
+  ["Bot de treino",[
+    {k:"botOn",lbl:"bot ativo",kind:"toggle",ds:"Desligado vira boneco de treino."},
+    {k:"botMoveDelay",lbl:"velocidade de movimento",min:2.5,max:20,step:.5,to:inv,from:inv,fmt:v=>nf(v,1)+" passos/s"},
+    {k:"botReact",lbl:"tempo de reação",min:.1,max:.8,step:.05,fmt:v=>Math.round(v*1000)+"ms",ds:"Quanto tempo ele leva para notar um aviso."},
+    {k:"botDodge",lbl:"chance de desviar",min:0,max:1,step:.05,fmt:pct},
+    {k:"botAggro",lbl:"agressividade",min:0,max:1,step:.05,fmt:pct,ds:"Baixa: guarda energia e espera. Alta: ataca sempre que acertaria."}]]],
+};
 const PKEY="gbpvp_params", DKEY="gbpvp_deck", RKEY="gbpvp_results", NKEY="gbpvp_name";
 const P=Object.assign({},DEF);
 function loadP(){ Object.assign(P,DEF); try{const s=JSON.parse(localStorage.getItem(PKEY)); if(s) for(const k in DEF) if(typeof s[k]==="number") P[k]=s[k];}catch(e){} }
 loadP();
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
-const rulesSummary=()=>`energia ${P.regen}s · aviso ${P.windMult}× · trava ${P.rootFrac} · OT ${P.otTime}s · vida ${P.hp}`;
+const rulesSummary=()=>`energia ${(1/P.regen).toFixed(2).replace('.',',')}/s · aviso ${Math.round(P.windMult*100)}% · vida ${P.hp} · ${P.otTime?'overtime '+P.otTime+'s':'sem overtime'}`;
 
 /* ===================== GEOMETRIA ===================== */
 const inb=(c,r)=>c>=0&&c<COLS&&r>=0&&r<ROWS;
@@ -270,11 +297,11 @@ const yoyoPath=(s,col,row,reach,apex)=>{ const out=[]; for(let k=1;k<=reach;k++)
 const CH={
   cannon:{nm:"canhão",ico:"◎",cost:2,col:"#4f93e8",kind:"proj",dmg:50,wind:.25,ds:"Tiro reto na sua coluna. Rápido e fraco."},
   vulcan:{nm:"metralha",ico:"⋮",cost:3,col:"#6aa0c8",kind:"burst",n:4,every:.12,dmg:22,wind:.3,ds:"4 tiros seguidos na coluna."},
-  wave:{nm:"onda",ico:"≈",cost:3,col:"#1d9e75",kind:"wave",dmg:70,step:.15,wind:.3,ds:"Corre pelo chão da coluna, tile a tile."},
-  sword:{nm:"espada",ico:"⚔",cost:3,col:"#e24b4a",kind:"strike",dmg:100,wind:.3,area:s=>[[s.col,fwd(s,1)]],ds:"1 tile logo à frente."},
-  grenade:{nm:"granada",ico:"✸",cost:3,col:"#e8902f",kind:"strike",lob:true,dmg:110,wind:.75,area:s=>[[s.col,fwd(s,3)]],ds:"Cai exatamente 3 tiles à frente."},
+  wave:{nm:"onda",ico:"≈",cost:3,col:"#1d9e75",kind:"wave",dmg:70,step:.15,wind:.3,ds:"Corre pelo chão da coluna, casa a casa."},
+  sword:{nm:"espada",ico:"⚔",cost:3,col:"#e24b4a",kind:"strike",dmg:100,wind:.3,area:s=>[[s.col,fwd(s,1)]],ds:"1 casa logo à frente."},
+  grenade:{nm:"granada",ico:"✸",cost:3,col:"#e8902f",kind:"strike",lob:true,dmg:110,wind:.75,area:s=>[[s.col,fwd(s,3)]],ds:"Cai exatamente 3 casas à frente."},
   spear:{nm:"lança",ico:"➶",cost:3,col:"#e0689a",kind:"strike",dmg:70,wind:.4,pull:true,area:s=>foeRear(s).map(r=>[s.col,r]),ds:"Arpão nas fileiras de trás da sua coluna; se acertar, puxa para a frente e atordoa."},
-  yoyo:{nm:"ioiô",ico:"⊙",cost:3,col:"#3fc2c9",kind:"yoyo",dmg:45,wind:.3,reach:3,apex:1,step:.09,ds:"Vai 3 tiles e volta, acertando na ida e na volta."},
+  yoyo:{nm:"ioiô",ico:"⊙",cost:3,col:"#3fc2c9",kind:"yoyo",dmg:45,wind:.3,reach:3,apex:1,step:.09,ds:"Vai 3 casas e volta, acertando na ida e na volta."},
   guard:{nm:"guarda",ico:"⛨",cost:2,col:"#85b7eb",kind:"guard",dur:.9,wind:0,ds:"Bloqueia o próximo golpe por 0,9s."},
   mega:{nm:"mega canhão",ico:"⊚",col:"#7cc0ff",kind:"proj",big:true,dmg:160,wind:.5,parts:["cannon","cannon"],ds:"Tiro gigante na coluna."},
   gatling:{nm:"gatling",ico:"⁞",col:"#86b8e0",kind:"burst",n:10,every:.09,dmg:22,wind:.45,parts:["vulcan","vulcan"],ds:"Barragem de 10 tiros."},
@@ -282,7 +309,7 @@ const CH={
   blade:{nm:"lâmina dupla",ico:"⚒",col:"#ff6f6e",kind:"strike",dmg:85,wind:.4,parts:["sword","sword"],
     area:s=>[[s.col-1,fwd(s,1)],[s.col,fwd(s,1)],[s.col+1,fwd(s,1)],[s.col,fwd(s,2)]],
     hits:[{at:0,area:s=>[[s.col-1,fwd(s,1)],[s.col,fwd(s,1)],[s.col+1,fwd(s,1)]]},{at:.16,area:s=>[[s.col,fwd(s,1)],[s.col,fwd(s,2)]]}],
-    ds:"Dois cortes seguidos: 3×1 logo à frente, depois 1×2 pela coluna. O tile bem à frente leva os dois (170)."},
+    ds:"Dois cortes seguidos: 3×1 logo à frente, depois 1×2 pela coluna. A casa bem à frente leva os dois (170)."},
   cross:{nm:"cruz de fogo",ico:"✚",col:"#f2a93f",kind:"strike",lob:true,dmg:100,wind:.8,area:s=>{const c=s.col,r=fwd(s,3);return [[c,r,170],[c-1,r],[c+1,r],[c,r-1],[c,r+1]];},parts:["grenade","grenade"],ds:"Cruz 3 à frente; centro 170."},
   trident:{nm:"tridente",ico:"♆",col:"#e878a6",kind:"strike",dmg:80,wind:.5,pull:true,area:s=>{const t=[];for(const r of foeRear(s))for(let c=0;c<COLS;c++)t.push([c,r]);return t;},parts:["spear","spear"],ds:"Fileiras de trás, 3 colunas; puxa."},
   yoyospin:{nm:"ioiô giratório",ico:"◍",col:"#7ce5ea",kind:"yoyo",dmg:40,wind:.4,reach:3,apex:4,step:.09,parts:["yoyo","yoyo"],ds:"Gira 4 vezes no fim do alcance."},
@@ -1017,48 +1044,87 @@ function netClose(){
 const OVS=["ovStart","ovLobby","ovEnd"];
 function show(id){ for(const o of OVS) $(o).classList.toggle("on",o===id); if(S&&(id==="ovStart"||id==="ovLobby")&&!(NET&&NET.inGame)) S.paused=true; }
 function hideOverlays(){ for(const o of OVS) $(o).classList.remove("on"); }
-let draftDeck=[...deck];
-const fmt=(v,st)=>st>=1?String(Math.round(v)):(+v).toFixed(st<.1?2:1);
-const panelRO=()=>!!(NET&&(NET.role==="guest"||NET.inGame&&S&&!S.over));
-function buildPanel(){
-  const ro=panelRO(); $("panel").classList.toggle("ro",ro);
-  $("panelTitle").textContent=NET&&NET.role==="guest"?"regras do host":"ajustes";
-  let h=`<div class="ro-note">${NET&&NET.role==="guest"?"Só leitura: quem define as regras é o host. Seu modo de controle do tiro e seu baralho você muda no menu, fora da sala.":"Só leitura durante a partida. Mude entre partidas (tela final)."}</div>`;
-  for(const [sec,items] of SPEC){
-    h+=`<div class="sec">${sec}</div>`;
-    for(const [k,lbl,mn,mx,st,ds] of items){ const dis=ro?"disabled":"";
-      if(mn==="choice"){ h+=`<div class="param"><label for="p_${k}">${lbl}</label><span></span><select id="p_${k}" data-k="${k}" ${dis}>${mx.map((o,i)=>`<option value="${i}" ${P[k]===i?"selected":""}>${o}</option>`).join("")}</select>`+(ds?`<div class="d">${ds}</div>`:"")+`</div>`; continue; }
-      const toggle=mn===0&&mx===1&&st===1;
-      h+=`<div class="param"><label for="p_${k}">${lbl}</label>`+
-        (toggle?`<input type="checkbox" id="p_${k}" data-k="${k}" ${P[k]?"checked":""} ${dis}>`:`<span class="v" id="v_${k}">${fmt(P[k],st)}</span><input type="range" id="p_${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}" ${dis}>`)+
-        (ds?`<div class="d">${ds}</div>`:"")+`</div>`;
-    }
-  }
-  h+=`<div class="sec">seu baralho (8 cartas, até 2 de cada)</div>`;
-  h+=BASE.map(t=>{const d=CH[t],n=draftDeck.filter(x=>x===t).length; const dis=ro?"disabled":"";
-    return `<div class="chiprow"><span class="ci" style="color:${d.col}">${d.ico}</span><span class="cn">${d.nm} <span style="color:var(--gold);font-weight:400">· ${d.cost}</span></span>
-      <span class="step"><button class="btn sm" data-dk="${t}" data-dd="-1" ${dis}>−</button><b>${n}</b><button class="btn sm" data-dk="${t}" data-dd="1" ${dis}>+</button></span>
-      <span class="cd">${d.ds}</span></div>`;}).join("");
-  h+=`<div class="sec">fusões</div>`+Object.keys(CH).filter(k=>CH[k].fused).map(k=>{const d=CH[k],a=CH[d.parts[0]],b=CH[d.parts[1]];
-    return `<div class="recipe">${a.ico} ${a.nm} + ${b.ico} ${b.nm} → <b>${d.ico} ${d.nm}</b> · custo ${costOf(k)} — ${d.ds}</div>`;}).join("");
-  $("pbody").innerHTML=h;
-  const n=draftDeck.length; $("deckCnt").textContent=`baralho ${n}/8`+(n===8?" ✓":"");
-  $("applyBtn").style.display=ro?"none":""; $("resetBtn").style.display=ro?"none":"";
-  $("applyBtn").disabled=n!==8; $("applyBtn").textContent=(!NET&&S&&S.mode==="bot"&&!$("ovStart").classList.contains("on"))?"aplicar e reiniciar":"salvar";
+let draftDeck=[...deck], panelTab="deck";
+const TABS=[["deck","baralho"],["rules","regras"],["device","este aparelho"],["bot","bot"]];
+const rulesRO=()=>!!(NET&&(NET.role==="guest"||NET.inGame&&S&&!S.over));
+const deckRO=()=>!!(NET&&NET.inGame&&S&&!S.over);
+const val=k=>LOCAL_KEYS.includes(k)?(isGuest()?localPref[k]:P[k]):P[k];
+function setVal(k,v){
+  if(LOCAL_KEYS.includes(k)){   // preferências deste aparelho: nunca viram regra de partida e nunca sobrescrevem as do host
+    localPref[k]=v; if(!isGuest()) P[k]=v;
+    let st={}; try{ st=JSON.parse(localStorage.getItem(PKEY))||{}; }catch(e){} st[k]=v; try{ localStorage.setItem(PKEY,JSON.stringify(st)); }catch(e){}
+    applyMode(); if(k==="vol"&&master) master.gain.value=v; return; }
+  if(rulesRO()) return; P[k]=v; saveP();
 }
-$("pbody").addEventListener("input",e=>{ const k=e.target.dataset.k; if(!k||panelRO()) return;
-  P[k]=e.target.type==="checkbox"?(e.target.checked?1:0):+e.target.value; const v=$("v_"+k); if(v) v.textContent=fmt(P[k],+e.target.step||1); saveP();
-  if(LOCAL_KEYS.includes(k)){ localPref[k]=P[k]; applyMode(); if(k==="vol"&&master) master.gain.value=P.vol; } if(k==="fuseDiscount") buildPanel(); });
-$("pbody").addEventListener("click",e=>{ const b=e.target.closest("[data-dk]"); if(!b||panelRO()) return; const t=b.dataset.dk, d=+b.dataset.dd;
-  if(d>0&&draftDeck.length<8&&draftDeck.filter(x=>x===t).length<2) draftDeck.push(t);
+const shown=(it,v)=>it.to?it.to(v):v;
+const label=(it,v)=>it.fmt?it.fmt(shown(it,v)):String(+shown(it,v).toFixed(2)).replace(".",",");
+const snap=(it,x)=>{ const st=it.step; return +(Math.round(x/st)*st).toFixed(4); };
+function paramHTML(it,ro){
+  const v=val(it.k), d=DEF[it.k], changed=Math.abs(v-d)>1e-9, dis=ro?"disabled":"";
+  const ds=typeof it.ds==="function"?it.ds(shown(it,v)):(it.ds||"");
+  const defLine=changed?`<div class="def">padrão: ${it.kind==="toggle"?(d?"ligado":"desligado"):it.kind==="choice"?it.opts[d]:label(it,d)}${ro?"":` · <button data-reset="${it.k}">voltar ao padrão</button>`}</div>`:"";
+  let h=`<div class="param${changed?" changed":""}"><label for="p_${it.k}">${it.lbl}</label>`;
+  if(it.kind==="toggle") h+=`<input type="checkbox" id="p_${it.k}" data-k="${it.k}" ${v?"checked":""} ${dis}>`;
+  else if(it.kind==="choice") h+=`<span></span><select id="p_${it.k}" data-k="${it.k}" ${dis}>${it.opts.map((o,i)=>`<option value="${i}" ${v===i?"selected":""}>${o}</option>`).join("")}</select>`;
+  else h+=`<span class="v" id="v_${it.k}">${label(it,v)}</span><input type="range" id="p_${it.k}" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}" value="${shown(it,v)}" ${dis}>`;
+  return h+(ds?`<div class="d" id="d_${it.k}">${ds}</div>`:"")+defLine+`</div>`;
+}
+function sectionsHTML(list,ro){ return list.map(([title,items])=>`<div class="sec"><span>${title}</span>${ro?"":`<button class="btn" data-resetsec="${title}">padrões</button>`}</div>`+items.map(it=>paramHTML(it,ro)).join("")).join(""); }
+function deckHTML(ro){
+  const n=draftDeck.length, avg=n?draftDeck.reduce((a,t)=>a+CH[t].cost,0)/n:0;
+  let h=ro?`<div class="note ro">Partida em andamento: mudanças no baralho valem a partir da próxima.</div>`:"";
+  h+=`<div class="deckbar">${Array.from({length:8},(_,i)=>{ const t=draftDeck[i]; return t?`<button class="slot full" data-rm="${i}" style="border-color:${hexA(CH[t].col,.8)};color:${CH[t].col}" aria-label="tirar ${CH[t].nm}"><small>${CH[t].cost}</small>${CH[t].ico}</button>`:`<button class="slot" disabled aria-label="vazio"></button>`; }).join("")}</div>
+    <div class="deckinfo"><span>${n}/8${n===8?" ✓":" · faltam "+(8-n)}</span><span>custo médio ${nf(avg,1)} · toque para tirar</span></div>`;
+  h+=`<div class="sec"><span>Cartas (até 2 de cada)</span><button class="btn" data-resetdeck="1">baralho padrão</button></div><div class="cards">`;
+  h+=BASE.map(t=>{ const d=CH[t], c=draftDeck.filter(x=>x===t).length;
+    const fz=Object.keys(CH).filter(k=>CH[k].fused&&CH[k].parts.includes(t)).map(k=>{ const o=CH[k].parts.find(x=>x!==t)||t; return `+ ${CH[o].ico} ${CH[o].nm} → ${CH[k].ico} ${CH[k].nm}`; }).join("<br>");
+    return `<div class="ccard${c?" in":""}" style="border-left:3px solid ${d.col}"><div class="top"><span class="ico" style="color:${d.col}">${d.ico}</span><span class="nm">${d.nm}</span><span class="cost">${d.cost}</span></div>
+      <div class="ds">${d.ds}</div>${fz?`<div class="fz">⚛ ${fz}</div>`:""}
+      <div class="step"><button class="btn" data-dk="${t}" data-dd="-1" ${c?"":"disabled"} aria-label="menos">−</button><b>${c}/2</b><button class="btn" data-dk="${t}" data-dd="1" ${c>=2||n>=8?"disabled":""} aria-label="mais">+</button></div></div>`; }).join("")+`</div>`;
+  const has=(a,b)=>a===b?draftDeck.filter(x=>x===a).length>=2:draftDeck.includes(a)&&draftDeck.includes(b);
+  h+=`<div class="sec"><span>Fusões</span></div>`+Object.keys(CH).filter(k=>CH[k].fused).map(k=>{ const d=CH[k],a=CH[d.parts[0]],b=CH[d.parts[1]], ok=has(d.parts[0],d.parts[1]);
+    return `<div class="recipe${ok?" ok":""}"><span>${a.ico} ${a.nm} + ${b.ico} ${b.nm} → <b>${d.ico} ${d.nm}</b> <span class="cost" style="width:18px;height:18px;font-size:10px">${costOf(k)}</span></span><span class="st">${ok?"no seu baralho ✓":""}</span><span class="rd">${d.ds}</span></div>`; }).join("");
+  return h;
+}
+function buildPanel(){
+  $("tabs").innerHTML=TABS.map(([id,l])=>`<button class="tab${panelTab===id?" on":""}" data-tab="${id}" role="tab">${l}</button>`).join("");
+  const guest=NET&&NET.role==="guest";
+  $("panelTitle").textContent="ajustes";
+  let h="";
+  if(panelTab==="deck") h=deckHTML(deckRO());
+  else if(panelTab==="rules"){ const ro=rulesRO();
+    h=`<div class="note${ro?" ro":""}">${guest?"Regras do host (só leitura). Quem cria a sala define as regras.":ro?"Só leitura durante a partida PvP. Mude entre partidas.":"Regras da partida. No PvP valem as regras de quem cria a sala. Vida, duração e energia inicial valem a partir da próxima partida."}</div>`+sectionsHTML(SPEC.rules,ro); }
+  else if(panelTab==="device") h=`<div class="note">Só para este aparelho: não mudam as regras da partida e valem também quando você entra na sala de outra pessoa.</div>`+sectionsHTML(SPEC.device,false);
+  else { const ro=rulesRO(); h=`<div class="note">Só no treino contra o bot.</div>`+sectionsHTML(SPEC.bot,ro); }
+  const top=$("pbody").scrollTop; $("pbody").innerHTML=h; $("pbody").scrollTop=top;
+  const n=draftDeck.length, botLive=!NET&&S&&S.mode==="bot"&&!$("ovStart").classList.contains("on");
+  if(panelTab==="deck"){ $("deckCnt").textContent=n===8?(deck.join()===draftDeck.join()?"baralho salvo":"baralho alterado — falta salvar"):`baralho ${n}/8`;
+    $("applyBtn").style.display=""; $("applyBtn").disabled=n!==8||deckRO(); $("applyBtn").textContent=botLive?"salvar e reiniciar":"salvar baralho"; }
+  else { $("deckCnt").textContent="mudanças salvas automaticamente ✓"; $("applyBtn").style.display=botLive?"":"none"; $("applyBtn").disabled=false; $("applyBtn").textContent="reiniciar partida"; }
+}
+$("tabs").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; panelTab=b.dataset.tab; $("pbody").scrollTop=0; buildPanel(); });
+const findIt=k=>{ for(const g of Object.values(SPEC)) for(const [,items] of g) for(const it of items) if(it.k===k) return it; return null; };
+$("pbody").addEventListener("input",e=>{ const k=e.target.dataset.k; if(!k) return; const it=findIt(k); if(!it) return;
+  let v; if(e.target.type==="checkbox") v=e.target.checked?1:0; else if(it.kind==="choice") v=+e.target.value;
+  else { const x=snap(it,+e.target.value); v=it.from?it.from(x):x; }
+  setVal(k,v); const lab=$("v_"+k); if(lab) lab.textContent=label(it,val(k));
+  const dd=$("d_"+k); if(dd&&typeof it.ds==="function") dd.textContent=it.ds(shown(it,val(k)));
+  if(k==="fuseDiscount"||it.kind!=="range") buildPanel(); });
+$("pbody").addEventListener("change",e=>{ if(e.target.type==="range") buildPanel(); });   // ao soltar o slider, atualiza "padrão" e marcadores
+$("pbody").addEventListener("click",e=>{
+  const rs=e.target.closest("[data-reset]"); if(rs){ setVal(rs.dataset.reset,DEF[rs.dataset.reset]); buildPanel(); return; }
+  const sec=e.target.closest("[data-resetsec]"); if(sec){ const g=Object.values(SPEC).flat().find(([t])=>t===sec.dataset.resetsec); if(g) for(const it of g[1]) setVal(it.k,DEF[it.k]); buildPanel(); return; }
+  if(e.target.closest("[data-resetdeck]")){ draftDeck=[...DEFAULT_DECK]; buildPanel(); return; }
+  const rm=e.target.closest("[data-rm]"); if(rm){ draftDeck.splice(+rm.dataset.rm,1); buildPanel(); return; }
+  const b=e.target.closest("[data-dk]"); if(!b) return; const t=b.dataset.dk, d=+b.dataset.dd;
+  if(d>0&&draftDeck.length<8&&draftDeck.filter(x=>x===t).length<2){ draftDeck.push(t); draftDeck.sort((x,y)=>BASE.indexOf(x)-BASE.indexOf(y)); }
   if(d<0){ const i=draftDeck.indexOf(t); if(i>=0) draftDeck.splice(i,1); } buildPanel(); });
-function openPanel(){ draftDeck=[...deck]; buildPanel(); $("panel").classList.add("on"); if(S&&!NET) S.paused=true; }
-function closePanel(){ applyMode(); $("panel").classList.remove("on"); if(S&&!NET) S.paused=false; handSig=""; }
-$("gear").onclick=openPanel; $("endGear").onclick=openPanel; $("startGear").onclick=openPanel; $("closeBtn").onclick=closePanel;
-$("resetBtn").onclick=()=>{ Object.assign(P,DEF); saveP(); readLocalPrefs(); draftDeck=[...DEFAULT_DECK]; buildPanel(); };
-$("applyBtn").onclick=()=>{ if(draftDeck.length!==8) return; deck=[...draftDeck]; try{localStorage.setItem(DKEY,JSON.stringify(deck))}catch(e){}
-  const restart=$("applyBtn").textContent.startsWith("aplicar"); $("panel").classList.remove("on");
-  if(restart){ hideOverlays(); newMatch("bot"); } else { if(S&&!NET) S.paused=false; applyMode(); } };
+function openPanel(tab){ draftDeck=[...deck]; if(typeof tab==="string") panelTab=tab; buildPanel(); $("panel").classList.add("on"); if(S&&!NET) S.paused=true; }
+function closePanel(){ applyMode(); $("panel").classList.remove("on"); if(S&&!NET) S.paused=false; handSig=""; if(S) buildEnergy(); }
+$("gear").onclick=()=>openPanel(); $("endGear").onclick=()=>openPanel("rules"); $("startGear").onclick=()=>openPanel("deck"); $("closeBtn").onclick=closePanel;
+$("applyBtn").onclick=()=>{ if(draftDeck.length===8){ deck=[...draftDeck]; try{localStorage.setItem(DKEY,JSON.stringify(deck))}catch(e){} } else if(panelTab==="deck") return;
+  const restart=!NET&&S&&S.mode==="bot"&&!$("ovStart").classList.contains("on"); $("panel").classList.remove("on");
+  if(restart){ hideOverlays(); newMatch("bot"); } else { if(S&&!NET) S.paused=false; applyMode(); } toast("salvo"); };
 $("botBtn").onclick=()=>{ audio(); goFull(); netClose(); hideOverlays(); newMatch("bot"); };
 
 /* ===================== PROTEÇÃO CONTRA O GESTO DE VOLTAR ===================== */
