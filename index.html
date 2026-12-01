@@ -1109,7 +1109,7 @@ $("pbody").addEventListener("input",e=>{ const k=e.target.dataset.k; if(!k) retu
   else { const x=snap(it,+e.target.value); v=it.from?it.from(x):x; }
   setVal(k,v); const lab=$("v_"+k); if(lab) lab.textContent=label(it,val(k));
   const dd=$("d_"+k); if(dd&&typeof it.ds==="function") dd.textContent=it.ds(shown(it,val(k)));
-  if(k==="fuseDiscount"||it.kind!=="range") buildPanel(); });
+  if(it.kind==="toggle"||it.kind==="choice") buildPanel(); });   // sliders: só redesenha ao soltar (evento "change"), senão o arraste é interrompido
 $("pbody").addEventListener("change",e=>{ if(e.target.type==="range") buildPanel(); });   // ao soltar o slider, atualiza "padrão" e marcadores
 $("pbody").addEventListener("click",e=>{
   const rs=e.target.closest("[data-reset]"); if(rs){ setVal(rs.dataset.reset,DEF[rs.dataset.reset]); buildPanel(); return; }
